@@ -179,6 +179,7 @@ section.s{padding-top:44px}
 [data-k=parcial]{--k:#613188;--kt:#fff}[data-k=final]{--k:#B0246E;--kt:#fff}[data-k=mesas]{--k:#EFA3DD}[data-k=inscripcion]{--k:#FFB86B}[data-k=actividad]{--k:#FFE066}[data-k=tramite]{--k:#9DB4F5}[data-k=feriado]{--k:#7CC68D}[data-k=ingreso]{--k:#BDECE9}[data-k=cursada]{--k:#E6D9F0}
 .leyenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .leyenda button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1.5px solid var(--linea);border-radius:8px;background:var(--papel);font-size:14px;font-weight:600;cursor:pointer}
+.leyenda span{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px;font-size:14px;font-weight:600}
 .leyenda i{width:16px;height:16px;border-radius:4px;background:var(--k)}
 .leyenda button[aria-pressed=true]{border-color:var(--marca);box-shadow:inset 0 0 0 1px var(--marca)}
 .meses{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
@@ -193,6 +194,8 @@ section.s{padding-top:44px}
 .gm span[data-k=cursada],.gm span[data-k=ingreso]{font-weight:500}
 .gm .hoy{box-shadow:inset 0 0 0 2px var(--tinta)}
 .gm u{position:absolute;right:1px;top:1px;width:6px;height:6px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1px #fff}
+.fm{display:grid;gap:4px;margin:8px 8px 0;padding-top:7px;border-top:1px solid var(--linea);text-align:left;font-size:12px;line-height:1.25}
+.fm b{color:#1F6B33;font-weight:800}
 #mes{color:var(--tinta)}
 .mcab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;background:var(--marca);color:#fff;padding:8px 12px}
 .mcab h2{flex:1;margin:0;color:#fff;font-size:30px;text-align:center}
@@ -439,14 +442,16 @@ function anual(E){
   for(const c in CM)CM[c].sort((x,y)=>O.indexOf(x.k)-O.indexOf(y.k));
   pinta()}
 function grilla(m,celda){const a=new Date(CA,m,1),v=(a.getDay()+6)%7,n=new Date(CA,m+1,0).getDate();
-  return ["L","M","M","J","V","S","D"].map(x=>`<em>${x}</em>`).join("")+celda(null,[]).repeat(v)+Array.from({length:n},(_,i)=>{const d=new Date(CA,m,i+1);return celda(d,(CM[ymdk(d)]||[]).filter(x=>!CF||x.k==CF))}).join("")}
+  return ["L","M","M","J","V","S","D"].map(x=>`<em>${x}</em>`).join("")+celda(null,[]).repeat(v)+Array.from({length:n},(_,i)=>{const d=new Date(CA,m,i+1);return celda(d,(CM[ymdk(d)]||[]).filter(x=>!CF||x.k==CF||x.k=="feriado"))}).join("")}
+/* Feriados del mes, siempre visibles; los seguidos con igual nombre van juntos */
+function feriados(m){const R=[];for(const x of CI)if(x.k=="feriado"&&x.a.getFullYear()==CA&&x.a.getMonth()==m){const u=R[R.length-1];u&&u.t==x.t?u.d.push(x.a.getDate()):R.push({t:x.t,d:[x.a.getDate()]})}return R.map(x=>[x.d.join(" y "),x.t])}
 function pinta(){
   const K=KS.filter(([k])=>CI.some(x=>x.k==k&&(x.a.getFullYear()==CA||x.b.getFullYear()==CA)));
   document.querySelectorAll(".calanio").forEach(c=>{
-    c.querySelector(".leyenda").innerHTML=K.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${CF==k}"><i></i>${n}</button>`).join("");
-    c.querySelector(".meses").innerHTML=Array.from({length:12},(_,m)=>`<button type="button" data-m="${m}" aria-label="${mesN(m)} ${CA}: ver detalle"${new Date(CA,m+1,0)<H?' class="pas"':""}><strong>${mesN(m)}</strong><div class="gm">${grilla(m,(d,L)=>{if(!d)return "<span></span>";const o=[...new Set(L.map(x=>x.k))].filter(k=>k!="cursada"&&k!="ingreso"&&k!=L[0].k)[0];return `<span${L[0]?` data-k="${L[0].k}"`:""}${+d==+H?' class="hoy"':""}>${d.getDate()}${o?`<u data-k="${o}"></u>`:""}</span>`})}</div></button>`).join("")})}
+    c.querySelector(".leyenda").innerHTML=K.map(([k,n])=>k=="feriado"?`<span data-k="${k}"><i></i>${n}</span>`:`<button type="button" data-k="${k}" aria-pressed="${CF==k}"><i></i>${n}</button>`).join("");
+    c.querySelector(".meses").innerHTML=Array.from({length:12},(_,m)=>`<button type="button" data-m="${m}" aria-label="${mesN(m)} ${CA}: ver detalle${feriados(m).map(([d,t])=>". "+d+", "+esc(t)).join("")}"${new Date(CA,m+1,0)<H?' class="pas"':""}><strong>${mesN(m)}</strong><div class="gm">${grilla(m,(d,L)=>{if(!d)return "<span></span>";const o=[...new Set(L.map(x=>x.k))].filter(k=>k!="cursada"&&k!="ingreso"&&k!=L[0].k)[0];return `<span${L[0]?` data-k="${L[0].k}"`:""}${+d==+H?' class="hoy"':""}>${d.getDate()}${o?`<u data-k="${o}"></u>`:""}</span>`})}</div>${feriados(m).length?`<div class="fm">${feriados(m).map(([d,t])=>`<span><b>${d}</b> ${esc(t)}</span>`).join("")}</div>`:""}</button>`).join("")})}
 function verMes(m){CMES=m;$("mest").textContent=mesN(m)+" "+CA;$("mant").disabled=m==0;$("msig").disabled=m==11;
-  const a=new Date(CA,m,1),b=new Date(CA,m+1,0),L=CI.filter(x=>x.a<=b&&x.b>=a&&(!CF||x.k==CF));
+  const a=new Date(CA,m,1),b=new Date(CA,m+1,0),L=CI.filter(x=>x.a<=b&&x.b>=a&&(!CF||x.k==CF||x.k=="feriado"));
   $("mcu").innerHTML=`<div class="gg">${grilla(m,(d,E)=>d?`<div${+d==+H?' class="hoy"':""}><b>${d.getDate()}</b>${E.slice(0,3).map(x=>`<i data-k="${x.k}" title="${esc(x.t)}">${+d==+x.a||d.getDay()==1||d.getDate()==1?esc(x.t):"&nbsp;"}</i>`).join("")}${E.length>3?`<small>+${E.length-3}</small>`:""}</div>`:"<div></div>")}</div><ul class="ml">${L.map(x=>`<li data-k="${x.k}">${mini(x.a)}<div><b>${esc(x.t)}</b><small>${KN[x.k]}${+x.a==+x.b?", "+f(x.a,{weekday:"long"}):". Del "+corta(x.a)+" al "+corta(x.b)}${x.n?". "+esc(x.n):""}</small></div></li>`).join("")||"<li>No hay fechas cargadas este mes.</li>"}</ul>`;$("mes").scrollTop=0}
 document.addEventListener("click",e=>{const l=e.target.closest(".leyenda button"),m=e.target.closest(".meses>button");
   if(l){CF=CF==l.dataset.k?"":l.dataset.k;const g=[...document.querySelectorAll(".calanio")].indexOf(l.closest(".calanio")),k=l.dataset.k;pinta();document.querySelectorAll(".calanio")[g].querySelector(`.leyenda [data-k=${k}]`).focus()}
