@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Franja Exactas</title>
+<meta name="description" content="Mesas, inscripciones, ingreso y becas de la FCEFyN, ordenadas en el tiempo.">
+<meta name="theme-color" content="#4A2170">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<script>
+/* ===== LO ÚNICO QUE HAY QUE TOCAR =====
+   Código de la planilla de Google: lo que está entre /d/ y /edit en su enlace. */
+const PLANILLA = "1vKQhJVUBIbMK7lIgptcMdaNJdBJUsAVRNBZeW19pFXM";
+</script>
+<style>
+/* Colores provisorios: se cambian acá */
+:root{
+  --marca:#4A2170; --marca-2:#6B3A99; --fondo:#F5F3F8; --papel:#FFFFFF;
+  --tinta:#21172E; --gris:#655C72; --linea:#DCD5E4; --resaltador:#D9F154;
+  --mesas:#FF9A76; --inscripcion:#D9F154; --ingreso:#8FD8FF; --cursada:#8BE0B0; --tramite:#D5C6E6; --actividad:#FFD35C;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:400 16px/1.5 Archivo,system-ui,sans-serif;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marca-2);outline-offset:2px}
+.portada :focus-visible,.sumate :focus-visible{outline-color:var(--resaltador)}
+.caja{max-width:1040px;margin:0 auto;padding-inline:20px}
+[hidden]{display:none!important}
+
+.barra{position:sticky;top:0;z-index:5;background:var(--marca);color:#fff}
+.barra .caja{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px}
+.nombre{font-weight:800;font-stretch:118%;font-size:18px;text-decoration:none}
+.barra nav{display:none;gap:24px}
+.barra nav a{text-decoration:none;font-weight:600;padding:8px 0}
+.barra nav a:hover{text-decoration:underline;text-underline-offset:4px}
+
+.portada{background:var(--marca);color:#fff;padding:28px 0 32px;overflow:hidden}
+h1{font-weight:800;font-stretch:112%;font-size:clamp(34px,9.4vw,68px);line-height:1.03;letter-spacing:-.02em;max-width:13ch;text-wrap:balance}
+.bajada{margin-top:14px;max-width:46ch;color:#E9DFF3;font-size:17px}
+.buscar{display:block;width:100%;max-width:560px;margin-top:22px;min-height:52px;padding:0 16px;border:0;border-radius:8px;background:#fff;color:var(--tinta);font-size:17px}
+.buscar::placeholder{color:var(--gris)}
+.accesos{display:flex;gap:10px;margin-top:12px;max-width:560px}
+.accesos a{flex:1;min-height:48px;display:grid;place-items:center;border:1.5px solid #A98CC6;border-radius:8px;text-decoration:none;font-weight:700}
+.accesos a:hover{background:var(--marca-2)}
+
+/* La franja: línea de tiempo desplazable */
+.tiempo{margin-top:30px}
+.tiempo h2{font-size:17px;font-weight:700;margin-bottom:10px}
+.riel{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:#A98CC6 transparent;scrollbar-width:thin;background:#381754}
+.pista{position:relative}
+.mes{position:absolute;top:0;bottom:0;border-left:1px solid #6B4A8A;padding:8px 0 0 8px;font-weight:700;font-size:14px;color:#E9DFF3;text-transform:capitalize}
+.hoy{position:absolute;top:0;bottom:0;width:2px;background:#fff;z-index:2}
+.hoy span{position:absolute;bottom:8px;left:0;background:#fff;color:var(--marca);font-size:13px;font-weight:800;padding:1px 7px;border-radius:0 4px 4px 0}
+.tramo{position:absolute;height:30px;display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none}
+.tramo i{display:block;height:22px;border-radius:4px;background:var(--c);flex:none}
+.tramo.dentro i{position:absolute;inset:4px 0;height:auto}
+.tramo.dentro span{position:sticky;left:12px;z-index:1;color:var(--tinta);padding:0 10px}
+.tramo:hover span{text-decoration:underline}
+[data-t="Mesas"]{--c:var(--mesas)}[data-t="Inscripción"]{--c:var(--inscripcion)}[data-t="Ingreso"]{--c:var(--ingreso)}
+[data-t="Cursada"]{--c:var(--cursada)}[data-t="Trámite"]{--c:var(--tramite)}[data-t="Actividad"]{--c:var(--actividad)}
+
+section.s{padding-top:44px}
+.s h2{font-weight:800;font-stretch:112%;font-size:clamp(26px,6vw,36px);line-height:1.1;letter-spacing:-.015em}
+.intro{color:var(--gris);margin-top:6px;max-width:60ch}
+.filtros{display:flex;gap:8px;overflow-x:auto;margin:16px -20px 0;padding:3px 20px;scrollbar-width:none}
+.filtros button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--linea);border-radius:8px;background:var(--papel);font-weight:600}
+.filtros button[aria-pressed=true]{background:var(--marca);border-color:var(--marca);color:#fff}
+.fechas li{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--linea);scroll-margin-top:72px}
+.fechas li:target{background:#ECE5F3;box-shadow:0 0 0 10px #ECE5F3}
+.dia{border-left:6px solid var(--c);padding-left:10px;line-height:1.15}
+.dia b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.dia span{font-size:14px;color:var(--gris)}
+.fechas h3,.lista h3{font-size:17px;line-height:1.3;font-weight:700}
+.fechas p,.lista p{color:var(--gris);font-size:15px;margin-top:2px}
+.rango{font-weight:600;color:var(--tinta)!important}
+.acc{display:flex;flex-wrap:wrap;gap:0 18px}
+.acc a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;color:var(--marca);text-underline-offset:3px}
+.mas{margin-top:16px;min-height:48px;padding:0 20px;border:1.5px solid var(--marca);color:var(--marca);background:none;border-radius:8px;font-weight:700}
+.vacio{padding:18px 0;color:var(--gris)}
+
+.lista{margin-top:14px;border-top:1px solid var(--linea)}
+.lista>li{border-bottom:1px solid var(--linea)}
+.lista>li>a,.lista>li>div{display:block;padding:15px 0;text-decoration:none}
+.lista>li>a h3{color:var(--marca);text-decoration:underline;text-decoration-color:#C3AFD6;text-underline-offset:4px}
+.lista>li>a:hover h3{text-decoration-color:currentColor}
+.estado{display:inline-block;margin-top:6px;font-size:14px;font-weight:700;background:var(--resaltador);padding:1px 8px;border-radius:4px}
+.cuenta{margin-top:16px;background:var(--ingreso);border-radius:8px;padding:18px;display:flex;gap:16px;align-items:center}
+.cuenta b{font-size:54px;line-height:1;font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums}
+.cuenta p{font-weight:600;line-height:1.35}
+.carrera{margin-top:16px;background:var(--papel);border-radius:8px;padding:18px}
+.carrera label{font-weight:700;display:block;margin-bottom:8px}
+select{width:100%;min-height:50px;border:1.5px solid var(--linea);border-radius:8px;background:var(--papel);padding:0 12px;font-size:16px}
+.sumate{margin-top:52px;background:var(--marca);color:#fff;padding:44px 0}
+.sumate h2{font-weight:800;font-stretch:112%;font-size:clamp(30px,7vw,46px);line-height:1.05;letter-spacing:-.015em}
+.sumate p{margin:12px 0 20px;max-width:52ch;color:#E9DFF3;font-size:17px}
+.boton{display:inline-grid;place-items:center;min-height:52px;padding:0 24px;background:var(--resaltador);color:var(--tinta);border-radius:8px;font-weight:800;text-decoration:none;margin:0 10px 10px 0}
+.boton.sec{background:none;color:#fff;border:1.5px solid #A98CC6}
+.pronto{font-weight:700;color:var(--resaltador)!important;margin:0!important}
+footer{padding:28px 0;color:var(--gris);font-size:14px}
+footer p+p{margin-top:6px}
+.abajo{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--papel);border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom)}
+.abajo a{display:grid;place-items:center;min-height:60px;text-decoration:none;font-weight:700;font-size:14px;color:var(--marca)}
+.abajo a:active{background:#ECE5F3}
+@media(min-width:800px){
+  body{padding-bottom:0}.abajo{display:none}.barra nav{display:flex}
+  .portada{padding:52px 0 48px}
+  .dos{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+  .fechas li{grid-template-columns:110px 1fr}
+  section.s{padding-top:64px}
+  .filtros{margin-inline:0;padding-inline:3px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="barra"><div class="caja">
+  <a class="nombre" href="#inicio" data-c="nombre">Franja Exactas</a>
+  <nav aria-label="Secciones"><a href="#agenda">Agenda</a><a href="#ingreso">Ingreso</a><a href="#cursado">Cursado</a><a href="#becas">Becas</a><a href="#sumate">Sumate</a></nav>
+</div></header>
+
+<main id="inicio">
+  <div class="portada">
+    <div class="caja">
+      <h1 data-c="titulo"></h1>
+      <p class="bajada" data-c="bajada"></p>
+      <input class="buscar" id="q" type="search" placeholder="Buscá: mesas, boleto, Guaraní" aria-label="Buscar en la página" autocomplete="off">
+      <div class="accesos"><a href="#ingreso">Soy ingresante</a><a href="#cursado">Ya curso</a></div>
+    </div>
+    <div class="tiempo" id="tiempo">
+      <h2 class="caja">Lo que se viene</h2>
+      <div class="riel" id="riel" tabindex="0" role="region" aria-label="Línea de tiempo, se desplaza hacia el costado"><div class="pista" id="pista"></div></div>
+    </div>
+  </div>
+
+  <section class="s caja" id="resultados" hidden aria-live="polite"><h2>Resultados</h2><ul class="lista" id="res"></ul></section>
+
+  <div id="todo">
+    <section class="s caja" id="novedades"><h2>Novedades</h2><ul class="lista dos" id="nov"></ul></section>
+    <section class="s caja" id="agenda"><h2>Agenda</h2>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo"></div>
+      <ul class="fechas" id="fechas"></ul><button class="mas" id="mas">Ver todo el año</button></section>
+    <section class="s caja" id="ingreso"><h2>Ingreso 2027</h2><div class="cuenta" id="cuenta" hidden></div><ul class="lista dos" id="ing"></ul></section>
+    <section class="s caja" id="cursado"><h2>Cursado</h2>
+      <div class="carrera"><label for="car">Tu carrera</label><select id="car"></select><div class="acc" id="carlinks"></div></div>
+      <ul class="lista dos" id="cur"></ul></section>
+    <section class="s caja" id="becas"><h2>Becas y beneficios</h2><ul class="lista dos" id="bec"></ul></section>
+  </div>
+
+  <section class="sumate" id="sumate"><div class="caja"><h2>Sumate</h2><p data-c="texto_sumate"></p><div id="contacto"></div></div></section>
+</main>
+<footer class="caja"><p><b data-c="nombre"></b>, agrupación estudiantil de la FCEFyN, UNC.</p><p>No es un sitio oficial de la facultad. Las fechas salen del calendario académico: ante la duda, vale lo publicado en <a href="https://fcefyn.unc.edu.ar/">fcefyn.unc.edu.ar</a>.</p></footer>
+<nav class="abajo" aria-label="Accesos"><a href="#agenda">Agenda</a><a href="#ingreso">Ingreso</a><a href="#cursado">Cursado</a><a href="#becas">Becas</a><a href="#sumate">Sumate</a></nav>
+
+<script>
+/* Contenido de respaldo: se usa si la planilla no responde */
+let D = {"Config": [{"clave": "nombre", "valor": "Franja Exactas", "para_que_sirve": "Nombre que aparece arriba y al pie"}, {"clave": "titulo", "valor": "Que no se te pase ninguna fecha", "para_que_sirve": "Título grande de la portada"}, {"clave": "bajada", "valor": "Mesas, inscripciones, ingreso y becas de la FCEFyN, ordenadas en el tiempo.", "para_que_sirve": "Texto debajo del título"}, {"clave": "instagram", "valor": "", "para_que_sirve": "Usuario sin @. Vacío = no se muestra"}, {"clave": "whatsapp", "valor": "", "para_que_sirve": "Enlace de invitación al grupo o canal. Vacío = no se muestra"}, {"clave": "formulario_sumate", "valor": "", "para_que_sirve": "Enlace al Google Form. Vacío = dice que abre pronto"}, {"clave": "texto_sumate", "valor": "Estamos armando el espacio desde cero. Contanos qué estudiás y en qué te gustaría dar una mano.", "para_que_sirve": "Texto de la sección Sumate"}], "Novedades": [{"titulo": "Intensivos de verano 2027", "texto": "Redictados de Álgebra Lineal y Física II, y reparcializados de Física I, Análisis I y Análisis II. La inscripción ya cerró: se reabre solo si quedan cupos.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/intensivos-de-verano-2027/", "boton": "Ver fechas y condiciones", "mostrar": "si"}, {"titulo": "Salió el calendario académico 2027", "texto": "Clases, mesas y trámites de todo el año, aprobado por el Consejo Directivo.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/calendario-academico-2027/", "boton": "Ver calendario oficial", "mostrar": "si"}], "Agenda": [{"titulo": "Mesas de febrero: abre la inscripción", "tipo": "Inscripción", "desde": "2027-01-25", "hasta": "2027-01-25", "detalle": "Desde las 8 h, para el primer llamado. Por SIU Guaraní.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/mesas-examenes-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Clases de Física y Química (CINEU)", "tipo": "Ingreso", "desde": "2027-01-25", "hasta": "2027-02-06", "detalle": "Parciales: 30 de enero y 6 de febrero.", "enlace": "https://docs.google.com/document/d/1h-FRuucFll_01KPqk2SNJRNmRWFblc0ysvb2uwyTnSs/edit", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Clases de Ambientación y Biología (CINEU)", "tipo": "Ingreso", "desde": "2027-01-25", "hasta": "2027-02-18", "detalle": "Ambientación: parciales 2 y 16 de febrero. Biología: 3 y 17 de febrero.", "enlace": "https://docs.google.com/document/d/1h-FRuucFll_01KPqk2SNJRNmRWFblc0ysvb2uwyTnSs/edit", "en_linea_de_tiempo": "no", "mostrar": "si"}, {"titulo": "Mesas de febrero, 1.er llamado", "tipo": "Mesas", "desde": "2027-02-01", "hasta": "2027-02-05", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/mesas-examenes-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Régimen de trabajadores, personas a cargo y deportistas", "tipo": "Trámite", "desde": "2027-02-01", "hasta": "2027-02-12", "detalle": "Solicitud para el primer semestre y materias anuales.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/asuntos-estudiantiles/regimen-de-alumnos-trabajadores-o-con-estudiantes-cargo/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Matriculación tardía (solo para rendir finales de febrero)", "tipo": "Ingreso", "desde": "2027-02-02", "hasta": "2027-02-04", "detalle": "", "enlace": "https://docs.google.com/document/d/1h-FRuucFll_01KPqk2SNJRNmRWFblc0ysvb2uwyTnSs/edit", "en_linea_de_tiempo": "no", "mostrar": "si"}, {"titulo": "Clases de Matemática (CINEU)", "tipo": "Ingreso", "desde": "2027-02-08", "hasta": "2027-02-20", "detalle": "Parciales: 13 y 20 de febrero.", "enlace": "https://docs.google.com/document/d/1h-FRuucFll_01KPqk2SNJRNmRWFblc0ysvb2uwyTnSs/edit", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Mesas de febrero, 2.º llamado", "tipo": "Mesas", "desde": "2027-02-15", "hasta": "2027-02-19", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/mesas-examenes-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Finales y recuperatorios del CINEU: abre la inscripción", "tipo": "Ingreso", "desde": "2027-02-16", "hasta": "2027-02-16", "detalle": "", "enlace": "https://docs.google.com/document/d/1h-FRuucFll_01KPqk2SNJRNmRWFblc0ysvb2uwyTnSs/edit", "en_linea_de_tiempo": "no", "mostrar": "si"}, {"titulo": "Finales y recuperatorios del CINEU", "tipo": "Ingreso", "desde": "2027-02-22", "hasta": "2027-02-24", "detalle": "22: Ambientación y Biología. 23: Física y Química. 24: Matemática.", "enlace": "https://docs.google.com/document/d/1h-FRuucFll_01KPqk2SNJRNmRWFblc0ysvb2uwyTnSs/edit", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Inscripción a materias del 1.er semestre", "tipo": "Inscripción", "desde": "2027-02-25", "hasta": "2027-03-05", "detalle": "El turno depende de tu situación: revisá el calendario oficial.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/calendario-academico-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Clases del 1.er semestre", "tipo": "Cursada", "desde": "2027-03-01", "hasta": "2027-06-19", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/calendario-academico-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Equivalencias internas para el 2.º semestre", "tipo": "Trámite", "desde": "2027-03-01", "hasta": "2027-05-28", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/area-apoyo-funcion-docente/equivalencias-internas/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Mesa especial de abril", "tipo": "Mesas", "desde": "2027-04-05", "hasta": "2027-04-09", "detalle": "Solo para algunas materias.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/calendario-academico-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Prórroga de regularidades que vencen en julio", "tipo": "Trámite", "desde": "2027-05-31", "hasta": "2027-06-09", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/calendario-academico-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "CINEU modalidad otoño: abre la inscripción a finales", "tipo": "Ingreso", "desde": "2027-06-02", "hasta": "2027-06-02", "detalle": "", "enlace": "https://docs.google.com/document/d/1h-FRuucFll_01KPqk2SNJRNmRWFblc0ysvb2uwyTnSs/edit", "en_linea_de_tiempo": "no", "mostrar": "si"}, {"titulo": "Finales del CINEU, modalidad otoño", "tipo": "Ingreso", "desde": "2027-06-09", "hasta": "2027-06-11", "detalle": "9: Matemática. 10: Física y Química. 11: Ambientación y Biología.", "enlace": "https://docs.google.com/document/d/1h-FRuucFll_01KPqk2SNJRNmRWFblc0ysvb2uwyTnSs/edit", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Mesas de julio, 1.er llamado", "tipo": "Mesas", "desde": "2027-06-28", "hasta": "2027-07-02", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/mesas-examenes-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Régimen de trabajadores: solicitud 2.º semestre", "tipo": "Trámite", "desde": "2027-07-05", "hasta": "2027-07-15", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/asuntos-estudiantiles/regimen-de-alumnos-trabajadores-o-con-estudiantes-cargo/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Mesas de julio, 2.º llamado", "tipo": "Mesas", "desde": "2027-07-19", "hasta": "2027-07-23", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/mesas-examenes-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Inscripción a materias del 2.º semestre", "tipo": "Inscripción", "desde": "2027-07-29", "hasta": "2027-08-06", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/calendario-academico-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Clases del 2.º semestre", "tipo": "Cursada", "desde": "2027-08-02", "hasta": "2027-11-20", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/calendario-academico-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Equivalencias internas para el 1.er semestre 2028", "tipo": "Trámite", "desde": "2027-08-02", "hasta": "2027-10-29", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/area-apoyo-funcion-docente/equivalencias-internas/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Mesa especial de septiembre", "tipo": "Mesas", "desde": "2027-09-06", "hasta": "2027-09-10", "detalle": "Solo para algunas materias.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/calendario-academico-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Prórroga de regularidades que vencen en diciembre", "tipo": "Trámite", "desde": "2027-11-01", "hasta": "2027-11-10", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/calendario-academico-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Mesas de diciembre, 1.er llamado", "tipo": "Mesas", "desde": "2027-11-29", "hasta": "2027-12-03", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/mesas-examenes-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}, {"titulo": "Mesas de diciembre, 2.º llamado", "tipo": "Mesas", "desde": "2027-12-13", "hasta": "2027-12-17", "detalle": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/mesas-examenes-2027/", "en_linea_de_tiempo": "si", "mostrar": "si"}], "Ingreso": [{"titulo": "Qué es el CINEU", "texto": "El ciclo de introducción de la facultad. Es obligatorio, tiene evaluaciones y sus materias ya forman parte de tu carrera.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/ciclo-de-introduccion-a-los-estudios-universitarios-cineu/guia-para-el-ingreso/", "mostrar": "si"}, {"titulo": "Cronograma completo", "texto": "Clases, parciales y finales por materia.", "enlace": "https://docs.google.com/document/d/1h-FRuucFll_01KPqk2SNJRNmRWFblc0ysvb2uwyTnSs/edit", "mostrar": "si"}, {"titulo": "Material de estudio", "texto": "Los apuntes oficiales de cada materia del ingreso.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/ciclo-de-introduccion-a-los-estudios-universitarios-cineu/material-de-estudio/", "mostrar": "si"}, {"titulo": "Cómo inscribirte", "texto": "Documentación y paso a paso en Guaraní.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/ciclo-de-introduccion-a-los-estudios-universitarios-cineu/instructivos-de-inscripcion-cineu/", "mostrar": "si"}, {"titulo": "Si no aprobás en verano", "texto": "Podés rendir los finales libres en febrero o anotarte al turno de junio.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/ciclo-de-introduccion-a-los-estudios-universitarios-cineu/guia-para-el-ingreso/", "mostrar": "si"}, {"titulo": "Preguntas frecuentes", "texto": "Respuestas de la facultad. Por dudas: cineu@fcefyn.unc.edu.ar", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/ciclo-de-introduccion-a-los-estudios-universitarios-cineu/preguntas-frecuentes/", "mostrar": "si"}], "Carreras": [{"carrera": "Ciencias Biológicas", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/biologia/ciencias-biologicas/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Profesorado en Ciencias Biológicas", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/biologia/carrera-profesorado-en-ciencias-biologicas/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ciencias Geológicas", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-geologia/carrera-ciencias-geologicas/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Constructor/a", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-civil/carrera-constructor/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería Aeroespacial", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-mecanica-aeronautica/carrera-ingenieria-aeroespacial/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería Ambiental", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-civil/carrera-ingenieria-ambiental/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería Biomédica", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/ingenieria-biomedica/carrera-ingenieria-biomedica/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería Civil", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-civil/carrera-ingenieria-civil/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería Electromecánica", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-mecanica-electricista/carrera-ingenieria-electromecanica/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería Electrónica", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-electronica/carrera-ingenieria-electronica/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería en Agrimensura", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-agrimensura/carrera-ingenieria-en-agrimensura/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería en Computación", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/ingenieria-computacion/carrera-ingenieria-en-computacion/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería Industrial", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/ingenieria-industrial/carrera-ingenieria-industrial/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería Mecánica", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-mecanica-electricista/carrera-ingenieria-mecanica/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Ingeniería Química", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-quimica/carrera-ingenieria-quimica/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Licenciatura en Hidrometeorología", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-civil/carrera-licenciatura-en-hidrometeorologia/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Tecnicatura en Mecánica Electricista", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-mecanica-electricista/carrera-tecnicatura-en-mecanica-electricista/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Tecnicatura en Sistemas Digitales", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-electronica/tecnicatura-universitaria-en-sistemas-digitales/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}, {"carrera": "Tecnicatura en Análisis Químico Industrial", "pagina_oficial": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/escuelas/escuela-de-ingenieria-quimica/carrera-tecnicatura-universitaria-en-analisis-quimico-industrial/", "guia": "", "apuntes": "", "whatsapp": "", "mostrar": "si"}], "Cursado": [{"titulo": "SIU Guaraní", "texto": "Inscripciones, notas y certificados.", "enlace": "https://autogestion.guarani.unc.edu.ar/", "mostrar": "si"}, {"titulo": "Aula virtual", "texto": "Moodle de la facultad.", "enlace": "https://fcefyn.aulavirtual.unc.edu.ar/", "mostrar": "si"}, {"titulo": "Certificado de alumno regular", "texto": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/certificado-de-alumnoa-regular/", "mostrar": "si"}, {"titulo": "Equivalencias internas", "texto": "Entre carreras o planes de la facultad.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/area-apoyo-funcion-docente/equivalencias-internas/", "mostrar": "si"}, {"titulo": "Equivalencias externas", "texto": "Si venís de otra facultad o universidad.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/area-apoyo-funcion-docente/equivalencias-externas/", "mostrar": "si"}, {"titulo": "Cambio de plan de estudios", "texto": "Formulario y condiciones.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/noticias/-nueva-etapa-de-cambios-de-plan-enterate-como-hacerlo-2/", "mostrar": "si"}, {"titulo": "Rendimiento académico mínimo", "texto": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/rendimiento-academico-minimo/", "mostrar": "si"}, {"titulo": "Tutorías estudiantiles", "texto": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/tutorias-estudiantiles/", "mostrar": "si"}, {"titulo": "Licencia estudiantil", "texto": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/academica/licencia-estudiantil/", "mostrar": "si"}, {"titulo": "Todos los trámites", "texto": "La lista completa de la facultad.", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/asuntos-estudiantiles/tramites-estudiantes/", "mostrar": "si"}], "Becas": [{"titulo": "Comedor, conectividad y deportes (UNC)", "texto": "En 2026 la inscripción fue del 23 de febrero al 2 de marzo.", "estado": "Fechas 2027 a confirmar", "enlace": "https://ffyh.unc.edu.ar/sae/becas/becas-unc/", "mostrar": "si"}, {"titulo": "Becas UNC para ingresantes 2027", "texto": "Apoyo económico y alojamiento. La inscripción cerró en octubre.", "estado": "Cerrada", "enlace": "https://ffyh.unc.edu.ar/sae/becas/becas-unc/", "mostrar": "si"}, {"titulo": "Boleto Educativo Cordobés", "texto": "Transporte para estudiantes.", "estado": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/asuntos-estudiantiles/boleto-educativo-gratuito/", "mostrar": "si"}, {"titulo": "Comedor Universitario", "texto": "", "estado": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/asuntos-estudiantiles/comedor-universitario/", "mostrar": "si"}, {"titulo": "PASOS", "texto": "La obra social de la UNC para estudiantes.", "estado": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/asuntos-estudiantiles/pasos-la-obra-social-de-la-unc-para-estudiantes/", "mostrar": "si"}, {"titulo": "Becas, PPS y pasantías", "texto": "Convocatorias de la facultad.", "estado": "", "enlace": "https://fcefyn.unc.edu.ar/facultad/secretarias/extension/pps-pasantias-y-becas/", "mostrar": "si"}]};
+const COLS={Config:["clave","valor"],Novedades:["titulo","boton"],Agenda:["titulo","desde","tipo"],Ingreso:["titulo","enlace"],Carreras:["carrera","pagina_oficial"],Cursado:["titulo","enlace"],Becas:["titulo","estado"]};
+const $=i=>document.getElementById(i), DIA=864e5;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+const url=u=>{u=String(u??"").trim();if(/^www\./i.test(u))u="https://"+u;return /^(https?:|mailto:)/i.test(u)?esc(u):""};
+const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const ver=t=>(D[t]||[]).filter(r=>norm(r.mostrar).trim()!=="no");
+const ext=' target="_blank" rel="noopener"';
+function fecha(v){
+  if(!v)return null;let m;v=String(v).trim();
+  if(m=v.match(/^Date\((\d+),(\d+),(\d+)/))return new Date(+m[1],+m[2],+m[3]);
+  if(m=v.match(/^(\d{4})-(\d\d?)-(\d\d?)/))return new Date(+m[1],m[2]-1,+m[3]);
+  if(m=v.match(/^(\d\d?)\/(\d\d?)\/(\d{2,4})$/))return new Date(+m[3]<100?2000+ +m[3]:+m[3],m[2]-1,+m[1]);
+  return null}
+const H=new Date();H.setHours(0,0,0,0);
+const dias=(a,b)=>Math.round((b-a)/DIA);
+const f=(d,o)=>d.toLocaleDateString("es-AR",o).replace(".","");
+const corta=d=>d.getDate()+" "+f(d,{month:"short"});
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+const mas=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+let tipo="Todo",todas=false,AG=[];
+
+function item(r){const u=url(r.enlace),c=`<h3>${esc(r.titulo)}</h3>${r.texto?`<p>${esc(r.texto)}</p>`:""}${r.estado?`<span class="estado">${esc(r.estado)}</span>`:""}`;
+  return `<li>${u?`<a href="${u}"${ext}>${c}</a>`:`<div>${c}</div>`}</li>`}
+function evento(e,id){
+  const cal="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.titulo+" (FCEFyN)")+"&dates="+ymd(e.a)+"/"+ymd(mas(e.b,1))+"&details="+encodeURIComponent(e.detalle||"");
+  const uno=+e.a==+e.b,u=url(e.enlace);
+  return `<li ${id?`id="f${e.n}"`:""} data-t="${esc(e.tipo)}"><div class="dia"><b>${e.a.getDate()}</b><span>${f(e.a,{month:"short"})}${e.a.getFullYear()!=H.getFullYear()?" "+e.a.getFullYear():""}</span></div><div><h3>${esc(e.titulo)}</h3><p class="rango">${uno?f(e.a,{weekday:"long"}).replace(/^./,c=>c.toUpperCase()):"Del "+corta(e.a)+" al "+corta(e.b)}${e.a<=H&&e.b>=H?", en curso":""}</p>${e.detalle?`<p>${esc(e.detalle)}</p>`:""}<div class="acc"><a href="${esc(cal)}"${ext}>Agendar</a>${u?`<a href="${u}"${ext}>Ver fuente</a>`:""}</div></div></li>`}
+
+function franja(){
+  const px=innerWidth<800?6:9,ini=mas(H,-4),L=AG.filter(e=>norm(e.en_linea_de_tiempo)=="si"&&dias(H,e.a)<170);
+  $("tiempo").hidden=!L.length;if(!L.length)return;
+  const fin=mas(new Date(Math.max(...L.map(e=>e.a))),30),W=dias(ini,fin)*px,car=[];let h="";
+  for(let m=new Date(ini.getFullYear(),ini.getMonth(),1);m<fin;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
+    const x=Math.max(0,dias(ini,m)*px);h+=`<div class="mes" style="left:${x}px">${x||ini.getDate()<20?f(m,{month:"long"}):""}</div>`}
+  L.forEach(e=>{const x=Math.max(0,dias(ini,e.a)*px),x2=Math.min(W,(dias(ini,e.b)+1)*px),w=Math.max(9,x2-x),t=e.titulo.length*7.6+24,den=w>=t,fx=x+(den?w:w+t);
+    let c=car.findIndex(z=>z+12<x);if(c<0)c=car.push(0)-1;car[c]=fx;
+    h+=`<a class="tramo${den?" dentro":""}" data-t="${esc(e.tipo)}" href="#f${e.n}" data-n="${e.n}" style="left:${x}px;top:${42+c*34}px;${den?`width:${w}px`:""}"><i style="${den?"":`width:${w}px`}"></i><span>${esc(e.titulo)}</span></a>`});
+  $("pista").style.cssText=`width:${Math.max(W,...car)+20}px;height:${42+car.length*34+12}px`;
+  $("pista").innerHTML=h+`<div class="hoy" style="left:${dias(ini,H)*px}px"><span>Hoy</span></div>`}
+
+function agenda(){
+  const ts=["Todo",...["Mesas","Inscripción","Ingreso","Cursada","Trámite","Actividad"].filter(t=>AG.some(e=>e.tipo==t))];
+  if(!ts.includes(tipo))tipo="Todo";
+  $("filtros").innerHTML=ts.map(t=>`<button aria-pressed="${t==tipo}">${t}</button>`).join("");
+  const L=AG.filter(e=>tipo=="Todo"||e.tipo==tipo);
+  $("fechas").innerHTML=L.slice(0,todas?999:6).map(e=>evento(e,1)).join("")||'<li class="vacio" style="display:block">No hay fechas cargadas por ahora.</li>';
+  $("mas").hidden=todas||L.length<=6}
+
+function carrera(){
+  const C=ver("Carreras"),s=$("car");let g="";try{g=localStorage.carrera||""}catch{}
+  const v=s.value||g;
+  s.innerHTML='<option value="">Elegí tu carrera</option>'+C.map(c=>`<option${c.carrera==v?" selected":""}>${esc(c.carrera)}</option>`).join("");
+  const c=C.find(c=>c.carrera==s.value);
+  $("carlinks").innerHTML=c?[["guia","Guía de la carrera"],["apuntes","Apuntes"],["whatsapp","Grupo de WhatsApp"],["pagina_oficial","Página oficial"]].map(([k,t])=>url(c[k])?`<a href="${url(c[k])}"${ext}>${t}</a>`:"").join(""):""}
+
+function pintar(){
+  const K=Object.fromEntries((D.Config||[]).map(r=>[r.clave,r.valor||""]));
+  document.querySelectorAll("[data-c]").forEach(e=>e.textContent=K[e.dataset.c]||"");
+  if(K.nombre)document.title=K.nombre;
+  AG=ver("Agenda").map(r=>({...r,a:fecha(r.desde),b:fecha(r.hasta)||fecha(r.desde)})).filter(e=>e.titulo&&e.a&&e.b>=H).sort((x,y)=>x.a-y.a||x.b-y.b).map((e,n)=>({...e,n}));
+  franja();agenda();carrera();
+  const N=ver("Novedades").filter(r=>r.titulo);$("novedades").hidden=!N.length;
+  $("nov").innerHTML=N.map(r=>`<li><div><h3>${esc(r.titulo)}</h3><p>${esc(r.texto)}</p>${url(r.enlace)?`<div class="acc"><a href="${url(r.enlace)}"${ext}>${esc(r.boton||"Ver más")}</a></div>`:""}</div></li>`).join("");
+  [["ing","Ingreso"],["cur","Cursado"],["bec","Becas"]].forEach(([i,t])=>$(i).innerHTML=ver(t).filter(r=>r.titulo).map(item).join(""));
+  const p=AG.find(e=>e.tipo=="Ingreso"&&e.a>H);$("cuenta").hidden=!p;
+  if(p){const n=dias(H,p.a);$("cuenta").innerHTML=`<b>${n}</b><p>${n==1?"día":"días"} para: ${esc(p.titulo)} (${corta(p.a)})</p>`}
+  const ig=String(K.instagram||"").replace(/^@/,"").trim();
+  $("contacto").innerHTML=(url(K.formulario_sumate)?`<a class="boton" href="${url(K.formulario_sumate)}"${ext}>Quiero participar</a>`:'<p class="pronto">El formulario abre pronto.</p>')
+    +(url(K.whatsapp)?`<a class="boton sec" href="${url(K.whatsapp)}"${ext}>WhatsApp</a>`:"")+(ig?`<a class="boton sec" href="https://www.instagram.com/${encodeURIComponent(ig)}/"${ext}>@${esc(ig)}</a>`:"");
+  buscar()}
+
+function buscar(){
+  const q=norm($("q").value).trim();$("resultados").hidden=$("todo").hidden=false;
+  if(q.length<2){$("resultados").hidden=true;return}
+  $("todo").hidden=true;const pal=q.split(/\s+/),ok=(...x)=>{const s=norm(x.join(" "));return pal.every(p=>s.includes(p))};
+  const R=[...AG.filter(e=>ok(e.titulo,e.tipo,e.detalle)).map(e=>item({titulo:e.titulo,texto:(+e.a==+e.b?corta(e.a):corta(e.a)+" al "+corta(e.b))+(e.detalle?". "+e.detalle:""),enlace:e.enlace})),
+    ...["Novedades","Ingreso","Cursado","Becas"].flatMap(t=>ver(t).filter(r=>ok(r.titulo,r.texto,t)).map(item)),
+    ...ver("Carreras").filter(c=>ok(c.carrera)).map(c=>item({titulo:c.carrera,texto:"Página de la carrera",enlace:c.pagina_oficial}))];
+  $("res").innerHTML=R.join("")||'<li class="vacio">No encontramos nada con esa palabra. Probá con otra más corta.</li>'}
+
+$("q").oninput=buscar;
+$("q").onkeydown=e=>{if(e.key=="Enter"){e.target.blur();if(!$("resultados").hidden)$("resultados").scrollIntoView()}};
+$("filtros").onclick=e=>{const b=e.target.closest("button");if(b){tipo=b.textContent;agenda()}};
+$("mas").onclick=()=>{todas=true;agenda()};
+$("car").onchange=()=>{try{localStorage.carrera=$("car").value}catch{}carrera()};
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;
+  if($("q").value){$("q").value="";buscar()}
+  if(a.dataset.n){tipo="Todo";todas=true;agenda()}});
+
+/* Lee cada pestaña de la planilla */
+function hoja(t){return new Promise((ok,no)=>{
+  const cb="_g"+t,s=document.createElement("script"),k=setTimeout(()=>no(t),9000);
+  window[cb]=r=>{clearTimeout(k);s.remove();try{
+    if(r.status=="error")return no(t);
+    const h=r.table.cols.map(c=>(c.label||"").trim().toLowerCase());
+    if(!COLS[t].every(c=>h.includes(c)))return no(t);
+    ok(r.table.rows.map(w=>Object.fromEntries(h.map((c,i)=>[c,w.c[i]?.v??""]))).filter(o=>Object.values(o).some(v=>v!=="")))
+  }catch{no(t)}};
+  s.onerror=()=>{clearTimeout(k);no(t)};
+  s.src=`https://docs.google.com/spreadsheets/d/${encodeURIComponent(PLANILLA)}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(t)}&_=${Date.now()}`;
+  document.head.append(s)})}
+const LL="contenido:"+PLANILLA;
+try{const c=JSON.parse(localStorage.getItem(LL));if(c)D={...D,...c}}catch{}
+pintar();
+if(PLANILLA)Promise.allSettled(Object.keys(COLS).map(async t=>[t,await hoja(t)])).then(R=>{
+  const n=Object.fromEntries(R.filter(r=>r.status=="fulfilled").map(r=>r.value));
+  R.filter(r=>r.status=="rejected").forEach(r=>console.warn("No se pudo leer la pestaña",r.reason));
+  if(!Object.keys(n).length)return;D={...D,...n};try{localStorage.setItem(LL,JSON.stringify(D))}catch{}pintar()});
+</script>
+</body>
+</html>
