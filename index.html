@@ -326,7 +326,8 @@ footer p+p{margin-top:6px}
   <section class="s caja" id="casa" hidden><h2>Dónde estudiar las 24 horas</h2><div class="casa foto"><div class="cf"><img id="casafoto" alt="Frente de la Casa del Estudiante" width="760" height="507"><div class="ct"><h3>Casa del Estudiante</h3><p>Bulevar de la Reforma, Ciudad Universitaria. Tiene wifi, computadoras y salas climatizadas para estudiar solo o en grupo.</p><a class="boton" id="casalink" target="_blank" rel="noopener">Reservar un turno</a><a class="vid" id="casavideo" hidden target="_blank" rel="noopener">Ver en Instagram</a></div></div>
     <div><h3>Turnos</h3><ul class="turnos"><li><span>Madrugada</span><b>0 a 8 h</b></li><li><span>Día</span><b>8 a 18 h</b></li><li><span>Noche</span><b>18 a 24 h</b></li></ul><p>Reservás con tu mail @mi.unc.edu.ar y te dan un PIN de 5 números para abrir la puerta. Si no vas a ir, cancelá así lo usa otra persona.</p></div></div></section>
   <section class="s caja"><h2>Accesos y consultas</h2><ul class="lista dos" id="cur"></ul></section>
-  <section class="s caja"><h2>Mesas, inscripciones y clases</h2><ul class="fechas" id="f-cursado"></ul></section>
+  <section class="s caja"><h2>Mesas, inscripciones y clases</h2><button type="button" class="verano" data-ir="aniocur">Ver el calendario del año</button><ul class="fechas" id="f-cursado"></ul></section>
+  <section class="s caja" id="aniocur"><h2>El año completo</h2><p class="bajo">Tocá un mes para ver el detalle, o un color para resaltar ese tipo de fecha.</p><div class="calanio" data-sin="ingreso"><div class="leyenda" role="group" aria-label="Resaltar un tipo de fecha"></div><div class="meses"></div></div></section>
 </div>
 
 <div data-v="tramites" hidden><div class="enc"><div class="caja"><h1></h1><p></p></div></div>
@@ -336,7 +337,7 @@ footer p+p{margin-top:6px}
 </div>
 
 <div data-v="agenda" hidden><div class="enc"><div class="caja"><h1></h1><p></p></div></div>
-  <section class="caja"><div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo"></div><button type="button" class="verano" id="irano">Ver el calendario del año</button><ul class="fechas" id="fechas"></ul></section>
+  <section class="caja"><div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo"></div><button type="button" class="verano" id="irano" data-ir="anio">Ver el calendario del año</button><ul class="fechas" id="fechas"></ul></section>
   <section class="s caja" id="anio"><h2>El año completo</h2><p class="bajo">Tocá un mes para ver el detalle, o un color para resaltar ese tipo de fecha.</p><div class="calanio"><div class="leyenda" role="group" aria-label="Resaltar un tipo de fecha"></div><div class="meses"></div></div></section>
 </div>
 
@@ -424,16 +425,18 @@ function agenda(){
 
 /* Calendario del año: 12 meses pintados por tipo; al tocar uno se abre el detalle */
 const KS=[["parcial","Parciales del ingreso"],["final","Finales del ingreso"],["feriado","Feriados y asuetos"],["actividad","Actividades"],["mesas","Mesas de examen"],["inscripcion","Inscripciones"],["tramite","Trámites y becas"],["ingreso","Clases del ingreso"],["cursada","Clases"]],KN=Object.fromEntries(KS);
-let CI=[],CM={},CA=0,CF="",CMES=0;
+let CI=[],CM={},CA=0,CF="",CMES=0,CX=false;
+/* CX: calendario sin las fechas del ingreso (Cursado) */
+const cf=()=>CX&&/^(parcial|final|ingreso)$/.test(CF)?"":CF,va=x=>x.k=="feriado"||!(CX&&x.i)&&(!cf()||x.k==cf());
 const ymdk=d=>d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(),mesN=(m,o)=>f(new Date(CA,m,1),{month:o||"long"}).replace(/^./,c=>c.toUpperCase());
 function anual(E){
   CI=[];
   for(const e of E){const a=fecha(e.desde),b=fecha(e.hasta)||a;if(!a||!e.titulo)continue;
     const t=e.titulo,P=String(e.dias||"").split(";").map(x=>x.split("=")).map(([d,m])=>[fecha(d),(m||"").trim()]).filter(x=>x[0]&&x[1]),fin=/^final/i.test(t);
-    P.forEach(([d,m])=>CI.push({a:d,b:d,k:fin?"final":"parcial",t:(fin?"Final: ":"Parcial: ")+m,s:m}));
+    P.forEach(([d,m])=>CI.push({a:d,b:d,k:fin?"final":"parcial",t:(fin?"Final: ":"Parcial: ")+m,s:m,i:norm(e.tipo)=="ingreso"}));
     if(P.length&&fin)continue;
     const n=norm(e.tipo),k=n=="ingreso"?(/^clases/i.test(t)?"ingreso":"inscripcion"):n=="cursada"?"cursada":n=="tramite"?"tramite":n=="mesas"?"mesas":n=="inscripcion"?"inscripcion":"actividad";
-    CI.push({a,b,k,t,s:t})}
+    CI.push({a,b,k,t,s:t,i:n=="ingreso"})}
   const FE=new Set();for(const e of ver("Feriados")){const a=fecha(e.fecha);if(!a||!e.titulo)continue;FE.add(ymdk(a));CI.push({a,b:a,k:"feriado",t:e.titulo,s:e.titulo,n:e.nota})}
   const O=KS.map(x=>x[0]);CI.sort((x,y)=>x.a-y.a||O.indexOf(x.k)-O.indexOf(y.k));
   const F=CI.filter(x=>x.b>=H);CA=F.length?Math.min(...F.map(x=>Math.max(x.a.getFullYear(),H.getFullYear()))):H.getFullYear();
@@ -442,23 +445,22 @@ function anual(E){
   for(const c in CM)CM[c].sort((x,y)=>O.indexOf(x.k)-O.indexOf(y.k));
   pinta()}
 function grilla(m,celda){const a=new Date(CA,m,1),v=(a.getDay()+6)%7,n=new Date(CA,m+1,0).getDate();
-  return ["L","M","M","J","V","S","D"].map(x=>`<em>${x}</em>`).join("")+celda(null,[]).repeat(v)+Array.from({length:n},(_,i)=>{const d=new Date(CA,m,i+1);return celda(d,(CM[ymdk(d)]||[]).filter(x=>!CF||x.k==CF||x.k=="feriado"))}).join("")}
+  return ["L","M","M","J","V","S","D"].map(x=>`<em>${x}</em>`).join("")+celda(null,[]).repeat(v)+Array.from({length:n},(_,i)=>{const d=new Date(CA,m,i+1);return celda(d,(CM[ymdk(d)]||[]).filter(va))}).join("")}
 /* Feriados del mes, siempre visibles; los seguidos con igual nombre van juntos */
 function feriados(m){const R=[];for(const x of CI)if(x.k=="feriado"&&x.a.getFullYear()==CA&&x.a.getMonth()==m){const u=R[R.length-1];u&&u.t==x.t?u.d.push(x.a.getDate()):R.push({t:x.t,d:[x.a.getDate()]})}return R.map(x=>[x.d.join(" y "),x.t])}
 function pinta(){
-  const K=KS.filter(([k])=>CI.some(x=>x.k==k&&(x.a.getFullYear()==CA||x.b.getFullYear()==CA)));
-  document.querySelectorAll(".calanio").forEach(c=>{
+  document.querySelectorAll(".calanio").forEach(c=>{CX=!!c.dataset.sin;const K=KS.filter(([k])=>CI.some(x=>x.k==k&&!(CX&&x.i)&&(x.a.getFullYear()==CA||x.b.getFullYear()==CA)));
     c.querySelector(".leyenda").innerHTML=K.map(([k,n])=>k=="feriado"?`<span data-k="${k}"><i></i>${n}</span>`:`<button type="button" data-k="${k}" aria-pressed="${CF==k}"><i></i>${n}</button>`).join("");
     c.querySelector(".meses").innerHTML=Array.from({length:12},(_,m)=>`<button type="button" data-m="${m}" aria-label="${mesN(m)} ${CA}: ver detalle${feriados(m).map(([d,t])=>". "+d+", "+esc(t)).join("")}"${new Date(CA,m+1,0)<H?' class="pas"':""}><strong>${mesN(m)}</strong><div class="gm">${grilla(m,(d,L)=>{if(!d)return "<span></span>";const o=[...new Set(L.map(x=>x.k))].filter(k=>k!="cursada"&&k!="ingreso"&&k!=L[0].k)[0];return `<span${L[0]?` data-k="${L[0].k}"`:""}${+d==+H?' class="hoy"':""}>${d.getDate()}${o?`<u data-k="${o}"></u>`:""}</span>`})}</div>${feriados(m).length?`<div class="fm">${feriados(m).map(([d,t])=>`<span><b>${d}</b> ${esc(t)}</span>`).join("")}</div>`:""}</button>`).join("")})}
 function verMes(m){CMES=m;$("mest").textContent=mesN(m)+" "+CA;$("mant").disabled=m==0;$("msig").disabled=m==11;
-  const a=new Date(CA,m,1),b=new Date(CA,m+1,0),L=CI.filter(x=>x.a<=b&&x.b>=a&&(!CF||x.k==CF||x.k=="feriado"));
+  const a=new Date(CA,m,1),b=new Date(CA,m+1,0),L=CI.filter(x=>x.a<=b&&x.b>=a&&va(x));
   $("mcu").innerHTML=`<div class="gg">${grilla(m,(d,E)=>d?`<div${+d==+H?' class="hoy"':""}><b>${d.getDate()}</b>${E.slice(0,3).map(x=>`<i data-k="${x.k}" title="${esc(x.t)}">${+d==+x.a||d.getDay()==1||d.getDate()==1?esc(x.t):"&nbsp;"}</i>`).join("")}${E.length>3?`<small>+${E.length-3}</small>`:""}</div>`:"<div></div>")}</div><ul class="ml">${L.map(x=>`<li data-k="${x.k}">${mini(x.a)}<div><b>${esc(x.t)}</b><small>${KN[x.k]}${+x.a==+x.b?", "+f(x.a,{weekday:"long"}):". Del "+corta(x.a)+" al "+corta(x.b)}${x.n?". "+esc(x.n):""}</small></div></li>`).join("")||"<li>No hay fechas cargadas este mes.</li>"}</ul>`;$("mes").scrollTop=0}
 document.addEventListener("click",e=>{const l=e.target.closest(".leyenda button"),m=e.target.closest(".meses>button");
   if(l){CF=CF==l.dataset.k?"":l.dataset.k;const g=[...document.querySelectorAll(".calanio")].indexOf(l.closest(".calanio")),k=l.dataset.k;pinta();document.querySelectorAll(".calanio")[g].querySelector(`.leyenda [data-k=${k}]`).focus()}
-  if(m){verMes(+m.dataset.m);$("mes").showModal()}});
+  if(m){CX=!!m.closest(".calanio").dataset.sin;verMes(+m.dataset.m);$("mes").showModal()}});
 $("mant").onclick=()=>verMes(CMES-1);$("msig").onclick=()=>verMes(CMES+1);$("mcer").onclick=()=>$("mes").close();
 $("mes").onclick=e=>{if(e.target==$("mes"))$("mes").close()};
-$("irano").onclick=()=>$("anio").scrollIntoView();
+document.querySelectorAll(".verano").forEach(b=>b.onclick=()=>$(b.dataset.ir).scrollIntoView());
 
 /* Cada sección es una página: #ingreso, #cursado, #tramites, #agenda, #sumate */
 let vista="";
