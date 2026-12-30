@@ -168,17 +168,17 @@ section.s{padding-top:44px}
 .filtros{display:flex;gap:8px;overflow-x:auto;margin:16px -20px 0;padding:3px 20px;scrollbar-width:none}
 .filtros button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--linea);border-radius:8px;background:var(--papel);font-weight:600}
 .filtros button[aria-pressed=true]{background:var(--marca);border-color:var(--marca);color:#fff}
-.fechas li{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--linea);scroll-margin-top:72px}
+.fechas li{display:grid;grid-template-columns:60px 1fr;align-items:start;gap:16px;padding:16px 0;border-bottom:1px solid var(--linea);scroll-margin-top:72px}
 .fechas li:target{background:#EFE3F4;box-shadow:0 0 0 10px #EFE3F4}
-.dia{border-left:6px solid var(--c);padding-left:10px;line-height:1.15}
-.dia b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
-.dia span{font-size:14px;color:var(--gris)}
+.dia{text-align:center}.dia .hoja{width:60px;background:var(--papel)}.dia .hoja span{font-size:12px;padding:5px 0}.dia .hoja b{font-size:31px;padding:4px 0 6px}
+.dia small{display:block;margin-top:4px;font-size:13px;color:var(--gris)}
+.hoja.mini{display:block;flex:none;width:42px;border-radius:5px}.hoja.mini span{font-size:10px;padding:3px 0}.hoja.mini b{font-size:21px;padding:3px 0 4px}
 .fechas .pd{margin:11px 0 4px;background:var(--papel);border-radius:8px;padding:11px 14px 5px;max-width:520px}
 .pd h4{margin:0;font-size:14px;font-weight:700;color:var(--marca)}
 .fechas .pd ul{list-style:none;margin:3px 0 0;padding:0}
 .fechas .pd li{display:flex;grid-template-columns:none;align-items:center;gap:12px;padding:8px 0;border:0;border-top:1px solid var(--linea);font-size:15px;line-height:1.3}
 .fechas .pd li:first-child{border-top:0}.fechas .pd li::before{content:none}
-.pd time{flex:none;width:92px;color:var(--gris)}.pd time b{color:var(--marca);font-size:17px}.pd span{font-weight:600}.pd .ya{opacity:.5}
+.pd li div b{display:block;font-weight:600}.pd li small{font-size:13px;color:var(--gris)}.pd .ya{opacity:.5}
 .fechas h3,.lista h3{font-size:17px;line-height:1.3;font-weight:700}
 .fechas p,.lista p{color:var(--gris);font-size:15px;margin-top:2px}
 .rango{font-weight:600;color:var(--tinta)!important}
@@ -226,7 +226,7 @@ footer p+p{margin-top:6px}
   body{padding-bottom:0}.abajo{display:none}
   h1{max-width:16ch;font-size:96px}.sumate{padding-top:17vw;background-image:linear-gradient(180deg,rgba(58,22,86,.10) 8vw,var(--marca-3) 30vw),var(--foto2);background-size:auto,100% auto;background-position:0 0,50% -11vw}.tapa{padding:130px 0 48px;background-image:linear-gradient(90deg,rgba(58,22,86,.80) 0%,rgba(58,22,86,.50) 45%,rgba(58,22,86,.05) 80%),linear-gradient(0deg,var(--marca) 0%,rgba(97,49,136,0) 22%),var(--foto1);background-position:0 0,0 0,50% 30%;background-size:auto,auto,cover}
   .dos{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
-  .fechas li{grid-template-columns:110px 1fr}
+  .fechas li{grid-template-columns:60px 1fr;gap:26px}
   .s.quienes{grid-template-columns:150px 1fr;gap:30px;align-items:start;padding-top:44px}.anios{flex-direction:column;align-items:flex-start;gap:6px}.anios b{font-size:64px}
   section.s{padding-top:64px}
   .filtros{margin-inline:0;padding-inline:3px;flex-wrap:wrap}
@@ -349,12 +349,13 @@ function item(r){const u=url(r.enlace),t=esTodo(r)&&u,c=`<h3>${esc(r.titulo)}</h
   if(t)return `<li class="todo"><a href="${u}"${ext}><div>${c}</div></a></li>`;
   return `<li>${u?`<a href="${u}"${ext}>${c}</a>`:`<div>${c}</div>`}</li>`}
 /* dias: "2027-02-22=Ambientación y Biología; 2027-02-23=…" */
+const mini=d=>`<time class="hoja mini"><span>${f(d,{month:"short"}).replace(".","")}</span><b>${d.getDate()}</b></time>`;
 function porDia(e){const L=String(e.dias||"").split(";").map(x=>x.split("=")).map(([d,t])=>[fecha(d),(t||"").trim()]).filter(x=>x[0]&&x[1]);
-  return L.length?`<div class="pd"><h4>${esc(e.dias_titulo||"Día por día")}</h4><ul>${L.map(([d,t])=>`<li${d<H?' class="ya"':""}><time>${f(d,{weekday:"short"}).replace(".","")} <b>${d.getDate()}</b> ${f(d,{month:"short"}).replace(".","")}</time><span>${esc(t)}</span></li>`).join("")}</ul></div>`:""}
+  return L.length?`<div class="pd"><h4>${esc(e.dias_titulo||"Día por día")}</h4><ul>${L.map(([d,t])=>`<li${d<H?' class="ya"':""}>${mini(d)}<div><b>${esc(t)}</b><small>${f(d,{weekday:"long"}).replace(/^./,c=>c.toUpperCase())}</small></div></li>`).join("")}</ul></div>`:""}
 function evento(e,id){
   const cal="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.titulo+" (FCEFyN)")+"&dates="+ymd(e.a)+"/"+ymd(mas(e.b,1))+"&details="+encodeURIComponent(e.detalle||"");
   const uno=+e.a==+e.b,u=url(e.enlace);
-  return `<li ${id?`id="f${e.n}"`:""} data-t="${esc(e.tipo)}"><div class="dia"><b>${e.a.getDate()}</b><span>${f(e.a,{month:"short"})}${e.a.getFullYear()!=H.getFullYear()?" "+e.a.getFullYear():""}</span></div><div><h3>${esc(e.titulo)}</h3><p class="rango">${uno?f(e.a,{weekday:"long"}).replace(/^./,c=>c.toUpperCase()):"Del "+corta(e.a)+" al "+corta(e.b)}${e.a<=H&&e.b>=H?", en curso":""}</p>${porDia(e)||(e.detalle?`<p>${esc(e.detalle)}</p>`:"")}<div class="acc"><a href="${esc(cal)}"${ext}>Agendar</a>${u?`<a href="${u}"${ext}>${esc(e.boton||"Ver fuente")}</a>`:""}</div></div></li>`}
+  return `<li ${id?`id="f${e.n}"`:""} data-t="${esc(e.tipo)}"><div class="dia"><div class="hoja"><span>${f(e.a,{month:"short"}).replace(".","")}</span><b>${e.a.getDate()}</b></div>${e.a.getFullYear()!=H.getFullYear()?`<small>${e.a.getFullYear()}</small>`:""}</div><div><h3>${esc(e.titulo)}</h3><p class="rango">${uno?f(e.a,{weekday:"long"}).replace(/^./,c=>c.toUpperCase()):"Del "+corta(e.a)+" al "+corta(e.b)}${e.a<=H&&e.b>=H?", en curso":""}</p>${porDia(e)||(e.detalle?`<p>${esc(e.detalle)}</p>`:"")}<div class="acc"><a href="${esc(cal)}"${ext}>Agendar</a>${u?`<a href="${u}"${ext}>${esc(e.boton||"Ver fuente")}</a>`:""}</div></div></li>`}
 
 function franja(){
   const T=AG.filter(e=>norm(e.en_linea_de_tiempo)=="si"),L=T.slice(0,4),pa=T.find(e=>e.tipo=="Actividad");
